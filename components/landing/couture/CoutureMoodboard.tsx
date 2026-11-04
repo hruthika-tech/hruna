@@ -6,6 +6,7 @@ import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { Moodboard } from "@/components/landing/Moodboard";
 import { LookbookStrip } from "@/components/landing/LookbookStrip";
+import { useNearViewport } from "./near-viewport";
 import type { Dress, Designer } from "@/types";
 
 /** Gold ornamental corner (paisley-like flourish), rotated into each corner of the frame. */
@@ -47,10 +48,12 @@ function LotusSprig({ className }: { className: string }) {
 // drop-in with a slight turn) and drift gently at different speeds as the page scrolls.
 export function CoutureMoodboard({ dresses, designersById }: { dresses: Dress[]; designersById: Map<string, Designer> }) {
   const ref = useRef<HTMLElement>(null);
+  // GSAP set up only as the section nears the viewport (600px ahead, before anything is visible).
+  const near = useNearViewport(ref);
 
   useEffect(() => {
     const root = ref.current;
-    if (!root || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!root || !near || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     gsap.registerPlugin(ScrollTrigger);
     const ctx = gsap.context(() => {
       gsap.from(".hc-mood-heading > *", {
@@ -84,7 +87,7 @@ export function CoutureMoodboard({ dresses, designersById }: { dresses: Dress[];
       gsap.from(".hc-mood-lookbook", { y: 40, opacity: 0, duration: 0.9, ease: "power3.out", scrollTrigger: { trigger: ".hc-mood-lookbook", start: "top 85%" } });
     }, root);
     return () => ctx.revert();
-  }, []);
+  }, [near]);
 
   return (
     <section ref={ref} className="hc-root relative overflow-clip bg-[#7a1622] py-24 md:py-32">

@@ -1,11 +1,26 @@
 "use client";
 
-import Image from "next/image";
+import Image, { getImageProps } from "next/image";
 import { ArrowDown } from "lucide-react";
 import { motion } from "framer-motion";
 import { AnimatedCTA } from "@/components/landing/AnimatedCTA";
 
 const WORDMARK = "HRUNA".split("");
+
+// The desktop embroidered photo, same optimiser output as before (quality 90, sized 100vw), served
+// only from 768px up: its <picture> source and its preload both carry that media query, and the
+// <img> fallback is an inline transparent pixel, so phones (which show the tile in couture.css
+// instead) never download it.
+const DESKTOP_MEDIA = "(min-width: 768px)";
+const TRANSPARENT_PIXEL = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
+const { srcSet: desktopHeroSrcSet, ...desktopHeroImg } = getImageProps({
+  src: "/images/couture/hero-pink-embroidery.png",
+  alt: "",
+  fill: true,
+  priority: true,
+  quality: 90,
+  sizes: "100vw",
+}).props;
 const EASE = [0.22, 1, 0.36, 1] as const;
 
 /** A small gold lotus pin holding the photograph to the fabric. */
@@ -46,16 +61,12 @@ export function CoutureHero() {
     <section className="relative md:min-h-[calc(100svh-72px)] flex items-center overflow-hidden bg-[#b8687c]">
       {/* The embroidered fabric. Desktop: one photo covering the section (drawn at or below its
           native size). Phones: a seamless mirrored tile at native sharpness (couture.css). */}
-      <Image
-        src="/images/couture/hero-pink-embroidery.png"
-        alt=""
-        aria-hidden="true"
-        fill
-        priority
-        quality={90}
-        sizes="(max-width: 767px) 1px, 100vw"
-        className="hidden md:block object-cover object-center"
-      />
+      <link rel="preload" as="image" imageSrcSet={desktopHeroSrcSet} imageSizes="100vw" media={DESKTOP_MEDIA} fetchPriority="high" />
+      <picture>
+        <source media={DESKTOP_MEDIA} srcSet={desktopHeroSrcSet} sizes="100vw" />
+        {/* eslint-disable-next-line @next/next/no-img-element -- getImageProps output inside <picture> */}
+        <img {...desktopHeroImg} src={TRANSPARENT_PIXEL} aria-hidden="true" fetchPriority="high" className="hidden md:block object-cover object-center" />
+      </picture>
       <div className="hc-m-hero-bg md:hidden" aria-hidden="true" />
 
       {/* Readability: a soft wine veil, deepest behind the copy. */}

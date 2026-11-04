@@ -61,8 +61,9 @@
   pointer-events: none;
   background: url("/images/couture/mobile/hero-pink-tile.webp") center top / max(100%, 836px) auto repeat-y, #b8687c;
   /* The phone LCP image: AVIF where supported (preloaded by app/page.tsx), WebP otherwise. Browsers
-     without image-set type() ignore this line and keep the WebP above. */
-  background-image: image-set(url("/images/couture/mobile/hero-pink-tile.avif") type("image/avif"), url("/images/couture/mobile/hero-pink-tile.webp") type("image/webp"));
+     without image-set type() ignore this line and keep the WebP above. The AVIF is a 1500 px copy:
+     at the 836 / 557 px drawn widths it is visually identical to the 1672 px source. */
+  background-image: image-set(url("/images/couture/mobile/hero-pink-tile-1500.avif") type("image/avif"), url("/images/couture/mobile/hero-pink-tile.webp") type("image/webp"));
 }
 @media (min-resolution: 3dppx) {
   .hc-m-hero-bg { background-size: max(100%, 557px) auto; }

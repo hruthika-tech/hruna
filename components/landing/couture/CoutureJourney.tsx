@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useEffect, useRef } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { useNearViewport } from "./near-viewport";
 
 const STEPS = [
   { num: "01", title: "Discover", copy: "Browse a curated world of independent designers, boutiques and tailors." },
@@ -62,10 +63,13 @@ function Lotus({ num }: { num: string }) {
 // blooms (petals grow from the base, outer ring then inner) as that stage scrolls into view.
 export function CoutureJourney() {
   const ref = useRef<HTMLElement>(null);
+  // GSAP measures its targets when set up, so set up only as the section nears the viewport
+  // (600px ahead — before anything here is visible, so every "from" state is applied in time).
+  const near = useNearViewport(ref);
 
   useEffect(() => {
     const root = ref.current;
-    if (!root) return;
+    if (!root || !near) return;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reduce) return; // Everything is already drawn fully open and visible.
     gsap.registerPlugin(ScrollTrigger);
@@ -103,7 +107,7 @@ export function CoutureJourney() {
       });
     }, root);
     return () => ctx.revert();
-  }, []);
+  }, [near]);
 
   return (
     <section ref={ref} className="hc-root hc-journey relative overflow-clip py-24 md:py-32">

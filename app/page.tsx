@@ -54,7 +54,7 @@ export default async function LandingPage({ searchParams }: { searchParams: Reco
       {/* The phone hero's embroidered backdrop is the largest paint on phones but lives in CSS
           (.hc-m-hero-bg), so the browser would only find it after the stylesheet. Phones only (the
           backdrop is md:hidden); browsers without AVIF skip this and use the WebP from the CSS. */}
-      <link rel="preload" as="image" href="/images/couture/mobile/hero-pink-tile.avif" type="image/avif" media="(max-width: 767px)" fetchPriority="high" />
+      <link rel="preload" as="image" href="/images/couture/mobile/hero-pink-tile-1500.avif" type="image/avif" media="(max-width: 767px)" fetchPriority="high" />
       <LazyBackgrounds />
       <LandingHeader />
       {/* Indian-couture visual experiment (homepage only): sections 01–04 use the couture

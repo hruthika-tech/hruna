@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { DesignerPage } from "@/components/landing/DesignerPage";
+import { useNearViewport } from "./near-viewport";
 import type { Designer } from "@/types";
 
 /** One designer card mounted in the book like a photograph (gold corners on all four sides). */
@@ -25,10 +26,12 @@ function MountedPhoto({ designer, rotate }: { designer: Designer; rotate: number
 // spine as it scrolls in, then each designer card is laid onto the page like a mounted photograph.
 export function CoutureDesignerBook({ designers }: { designers: Designer[] }) {
   const ref = useRef<HTMLElement>(null);
+  // GSAP set up only as the section nears the viewport (600px ahead, before anything is visible).
+  const near = useNearViewport(ref);
 
   useEffect(() => {
     const root = ref.current;
-    if (!root || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!root || !near || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     gsap.registerPlugin(ScrollTrigger);
     const ctx = gsap.context(() => {
       gsap.from(".hc-book-heading > *", {
@@ -47,7 +50,7 @@ export function CoutureDesignerBook({ designers }: { designers: Designer[] }) {
       );
     }, root);
     return () => ctx.revert();
-  }, []);
+  }, [near]);
 
   return (
     <section ref={ref} className="hc-root hc-book-backdrop hc-grain relative overflow-hidden py-24 md:py-32" style={{ backgroundImage: "url(/images/couture/book-pink-textiles.jpg)" }}>

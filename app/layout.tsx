@@ -18,10 +18,13 @@ const dmSans = DM_Sans({
 });
 
 // Landing-page annotation accents only (scrapbook captions/doodled labels) — see font-hand.
+// Not preloaded: it is only used below the fold (moodboard and designer-book cards), so it loads
+// when that text renders (display: swap) instead of competing with the hero on first load.
 const caveat = Caveat({
   subsets: ["latin"],
   variable: "--font-caveat",
   weight: ["500", "600", "700"],
+  preload: false,
 });
 
 // Site-wide defaults (lib/seo.ts). No canonical here on purpose: Next would inherit it into every
