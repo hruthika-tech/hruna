@@ -12,8 +12,6 @@ export default function VerifyEmailPage({
 }) {
   return (
     <AuthShell
-      image="/images/stitch/dress-form-draping.png"
-      imageAlt="A dress form sketch draped in flowing blush and gold fabric, atelier study"
       quote="“One click, and my design world opened up.”"
     >
       <ResendPanel email={searchParams.email ?? ""} initialError={searchParams.error} />

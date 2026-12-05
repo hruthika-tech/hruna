@@ -8,6 +8,7 @@ import { Avatar, Badge } from "@/components/ui/Badge";
 import { cn } from "@/lib/utils";
 import { useUnreadCounts } from "@/lib/badges/client";
 import { BadgeIconLink, DrawerCount, MenuDot, unreadLabel } from "./NavBadges";
+import { BrandLogo } from "@/components/brand/BrandLogo";
 
 const navLinks = [
   { href: "/designer/home", label: "Home" },
@@ -56,7 +57,7 @@ export function DesignerNavbar({ name, avatar }: { name: string; avatar: string 
       <div className="container-editorial flex items-center justify-between h-20">
         <div className="flex items-center gap-10">
           <Link href="/designer/home" className="font-display text-2xl tracking-wide text-ink flex items-center gap-2">
-            HRUNA <Badge tone="primary" className="text-[10px]">STUDIO</Badge>
+            <BrandLogo size={32} priority className="mr-0.5" /> HRUNA <Badge tone="primary" className="text-[10px]">STUDIO</Badge>
           </Link>
           <nav className="hidden lg:flex items-center gap-8">
             {navLinks.map((link) => (
@@ -108,7 +109,7 @@ export function DesignerNavbar({ name, avatar }: { name: string; avatar: string 
         className="fixed inset-0 z-50 bg-surface flex flex-col lg:hidden animate-[fadeIn_0.15s_ease]"
       >
         <div className="flex items-center justify-between h-20 container-editorial">
-          <span className="font-display text-2xl">HRUNA</span>
+          <span className="font-display text-2xl flex items-center gap-2.5"><BrandLogo size={32} /> HRUNA</span>
           <button aria-label="Close menu" onClick={() => setOpen(false)} className="p-3 -mr-3 text-ink-variant">
             <X size={22} />
           </button>

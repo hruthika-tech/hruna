@@ -21,8 +21,6 @@ export default async function SetupPasswordPage() {
 
   return (
     <AuthShell
-      image="/images/stitch/couture-gown-atelier-crop.png"
-      imageAlt="A hand-painted couture gown sketch on an atelier desk"
       quote="“The last step before HRUNA became mine — choosing a password felt like signing my own name.”"
     >
       <PasswordForm

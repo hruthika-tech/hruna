@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { BrandLogo } from "@/components/brand/BrandLogo";
 
 const LEGAL_LINKS = [
   { href: "/privacy", label: "Privacy Policy" },
@@ -17,7 +18,9 @@ export function Footer() {
     <footer className="border-t border-scrapbook-cream/10 bg-scrapbook-forest text-scrapbook-cream/70">
       <div className="container-editorial py-16 grid grid-cols-2 md:grid-cols-4 gap-10">
         <div className="col-span-2 md:col-span-1">
-          <p className="font-display text-3xl tracking-[0.25em] text-scrapbook-cream mb-3">HRUNA</p>
+          <p className="font-display text-3xl tracking-[0.25em] text-scrapbook-cream mb-3 flex items-center gap-3">
+            <BrandLogo size={40} /> HRUNA
+          </p>
           <p className="text-sm max-w-xs">
             A fashion scrapbook, brought to life — real designers, real pieces, made with intention.
           </p>

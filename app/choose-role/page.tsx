@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { getAuthContext } from "@/lib/supabase/authorization";
 import { roleHomePath } from "@/lib/auth/routes";
 import { ChooseRoleOptions } from "./ChooseRoleOptions";
+import { BrandLogo } from "@/components/brand/BrandLogo";
 
 // Role selection for a signed-in account that has no role yet. Server-side guard (middleware already
 // requires a session and keeps admins out): an account that already has a customer or designer
@@ -20,7 +21,9 @@ export default async function ChooseRolePage({ searchParams }: { searchParams: {
 
   return (
     <div className="min-h-screen flex flex-col items-center justify-center px-6 py-16">
-      <p className="font-display text-2xl mb-2">HRUNA</p>
+      <p className="font-display text-2xl mb-2 flex items-center gap-2.5">
+        <BrandLogo size={36} priority /> HRUNA
+      </p>
       {justConfirmed && (
         <p role="status" data-testid="signup-confirmed" className="text-sm text-ink bg-primary-container/40 rounded-md px-4 py-3 mb-6 text-center max-w-md">
           Your email address <span className="font-medium">{ctx.user.email}</span> is verified and your account is ready.

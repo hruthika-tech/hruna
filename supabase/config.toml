@@ -254,17 +254,17 @@ otp_expiry = 3600
 # exchangeCodeForSession()). Two distinct templates because the two flows land on different pages
 # (/setup-password vs. /reset-password) and should read differently to the user.
 [auth.email.template.confirmation]
-subject = "Confirm your HRUNA account"
+subject = "Welcome to HRUNA — Confirm Your Email"
 content_path = "./supabase/templates/confirmation.html"
 
 [auth.email.template.recovery]
-subject = "Reset your HRUNA password"
+subject = "Reset Your HRUNA Password"
 content_path = "./supabase/templates/recovery.html"
 
 # Email change (both the current and the new address get a link — double_confirm_changes above).
 # token_hash links verified by app/auth/confirm/route.ts, same cross-browser-safe approach as signup.
 [auth.email.template.email_change]
-subject = "Confirm your HRUNA email change"
+subject = "Confirm Your New Email Address"
 content_path = "./supabase/templates/email_change.html"
 
 # Uncomment to customize email template

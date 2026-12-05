@@ -7,8 +7,6 @@ import { EmailChangePanel } from "./EmailChangePanel";
 export default function AccountEmailPage({ searchParams }: { searchParams: { status?: string } }) {
   return (
     <AuthShell
-      image="/images/stitch/dress-form-draping.png"
-      imageAlt="A dress form sketch draped in flowing blush and gold fabric, atelier study"
       quote="“One click, and my design world opened up.”"
     >
       <EmailChangePanel status={searchParams.status ?? null} />

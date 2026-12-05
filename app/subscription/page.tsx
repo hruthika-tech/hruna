@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Check, ShieldCheck } from "lucide-react";
 import { LinkButton } from "@/components/ui/Button";
+import { BrandLogo } from "@/components/brand/BrandLogo";
 
 // Customers use HRUNA for free — there is no customer plan, checkout or paywall (the checkout API
 // also refuses role "customer"). This page stays so old links and the profile button still land
@@ -18,7 +19,9 @@ export default function CustomerSubscriptionPage() {
     <div className="min-h-screen flex flex-col items-center py-16 px-6">
       <div className="w-full max-w-lg">
         <div className="flex items-center justify-between mb-10">
-          <Link href="/home" className="font-display text-2xl">HRUNA</Link>
+          <Link href="/home" className="font-display text-2xl flex items-center gap-2.5">
+            <BrandLogo variant="secondary" size={32} priority /> HRUNA
+          </Link>
           <Link href="/home" className="text-sm text-primary hover:underline">← Back</Link>
         </div>
 

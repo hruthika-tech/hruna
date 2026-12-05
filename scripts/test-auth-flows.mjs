@@ -110,7 +110,8 @@ const defaultTemplateLink = (tokenHash, type, redirectTo) =>
 // The signed-in notice that /create-account no longer shows (as server HTML, and as visible text).
 const NOTICE_MARKERS = ['data-testid="signed-in-registering"', 'data-testid="admin-registering"', 'data-testid="signout-create"', "signed in as", "Back to my account", "Sign out instead"];
 const NOTICE_TEXT = ["signed in as", "Back to my account", "Sign out instead", "different email"];
-const SUBJECT = { signup:"Confirm your HRUNA account", recovery: "Reset your HRUNA password", emailChange: "email change" };
+// Subjects from supabase/config.toml ([auth.email.template.*]).
+const SUBJECT = { signup: "Welcome to HRUNA — Confirm Your Email", recovery: "Reset Your HRUNA Password", emailChange: "Confirm Your New Email Address" };
 
 /** Registers + confirms a fresh account (token_hash link, its own browser); returns { email, cookie }. */
 async function freshAccount(tag) {

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Footer } from "@/components/layout/Footer";
+import { BrandLogo } from "@/components/brand/BrandLogo";
 
 // Shared shell for standalone content pages (Help Center, Contact Support, Privacy Policy, Terms
 // of Use, About HRUNA) — matches the existing top-level public-page pattern (e.g.
@@ -17,8 +18,8 @@ export function ContentPage({
   return (
     <div className="min-h-screen flex flex-col">
       <div className="container-editorial py-16 flex-1">
-        <Link href="/" className="font-display text-2xl inline-block mb-12">
-          HRUNA
+        <Link href="/" className="font-display text-2xl inline-flex items-center gap-2.5 mb-12">
+          <BrandLogo variant="secondary" size={32} priority /> HRUNA
         </Link>
         <div className="max-w-2xl">
           <p className="text-label-md text-outline mb-2">{eyebrow}</p>

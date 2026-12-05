@@ -1,11 +1,12 @@
 // HRUNA — SEO phase 1, over plain HTTP (server-rendered HTML, no browser): robots.txt and
 // sitemap.xml are valid and list only public pages (approved studios only); public pages have
 // unique titles, descriptions, a www.hruna.in canonical and Open Graph / X card tags; sign-in and
-// email-link pages are noindex; unapproved studios stay reachable but noindex; malformed studio ids
+// email-link pages are noindex; unapproved studios are a noindex 404 to the public; malformed studio ids
 // are a 404 (not a 500); the homepage has exactly one <h1>; private pages still redirect to sign-in;
-// the favicon, app icons, main logo and 1200x630 share image are the new white hanger-and-H logo
-// (the supplied public/brand/favicon_io files), at the sizes the <head> claims, and the old red
-// emblem is neither served nor referenced;
+// the favicon and app icons are the secondary HRUNA logo on a cream tile (public/brand/favicon_io),
+// the main logo is the primary logo, all generated from brand-source/ by scripts/brand/, at the sizes
+// the <head> claims, and no earlier logo (red emblem, white hanger-and-H, burgundy circle) is served
+// or referenced;
 // dress and collection pages are server-rendered with their own metadata, 404 when missing, and are
 // indexable (and in the sitemap) only for approved designers, without leaking non-displayed fields.
 // It adds and removes one local fixture collection + dress for an unapproved designer.
@@ -208,7 +209,7 @@ console.log("\n=== Brand assets: icons and share image exist and are what the <h
 
   // [served path, width, height, PNG colour type (6 = RGBA, 2 = RGB)]
   const served = {};
-  for (const [path, w, h, colorType] of [["/icon.png", 512, 512, 6], ["/apple-icon.png", 180, 180, 6], ["/brand/hruna-logo.png", 512, 512, 6], ["/brand/hruna-og.png", 1200, 630, 2]]) {
+  for (const [path, w, h, colorType] of [["/icon.png", 512, 512, 6], ["/apple-icon.png", 180, 180, 2], ["/brand/hruna-logo.png", 512, 512, 2], ["/brand/hruna-og.png", 1200, 630, 2]]) {
     const r = await bin(path.startsWith("/icon") || path.startsWith("/apple") ? (links.find((l) => l.href?.startsWith(path))?.href ?? path) : path);
     served[path] = r.buf;
     const p = r.status === 200 ? png(r.buf) : {};
@@ -217,28 +218,50 @@ console.log("\n=== Brand assets: icons and share image exist and are what the <h
   // On disk, not over HTTP: Windows dev servers ignore case, Vercel (Linux) does not.
   const publicDirs = readdirSync(new URL("../public", import.meta.url));
   const brandFiles = readdirSync(new URL("../public/brand", import.meta.url));
-  check("public/brand is lowercase, no capitalised Brand folder: the logo, the share image and the favicon_io set", publicDirs.includes("brand") && !publicDirs.includes("Brand") && JSON.stringify(brandFiles.sort()) === '["favicon_io","hruna-logo.png","hruna-og.png"]', { publicDirs, brandFiles });
+  const expectedBrand = ["email", "favicon_io", "hruna-dress-lineart-cream.png", "hruna-dress-lineart.png", "hruna-logo-primary.png", "hruna-logo-secondary.png", "hruna-logo.png", "hruna-og.png"];
+  check("public/brand is lowercase, no capitalised Brand folder: logos, dress line-art, email images, share image, favicon_io set", publicDirs.includes("brand") && !publicDirs.includes("Brand") && JSON.stringify(brandFiles.sort()) === JSON.stringify(expectedBrand), { publicDirs, brandFiles });
 
-  // The official logo is the SUPPLIED white hanger-and-H on black (public/brand/favicon_io). Every
-  // icon and the main logo file are those supplied files, served byte-for-byte.
+  // Icons: the secondary logo on a cream tile (public/brand/favicon_io); main logo: the primary logo.
+  // All generated from brand-source/ by scripts/brand/build-brand-assets.py, served byte-for-byte.
   const faviconSet = (name) => readFileSync(new URL(`../public/brand/favicon_io/${name}`, import.meta.url));
   check("/favicon.ico is exactly favicon_io/favicon.ico", f.buf.equals(faviconSet("favicon.ico")));
   check("/icon.png is exactly favicon_io/android-chrome-512x512.png", served["/icon.png"].equals(faviconSet("android-chrome-512x512.png")));
   check("/apple-icon.png is exactly favicon_io/apple-touch-icon.png", served["/apple-icon.png"].equals(faviconSet("apple-touch-icon.png")));
-  check("/brand/hruna-logo.png (main logo) is exactly favicon_io/android-chrome-512x512.png", served["/brand/hruna-logo.png"].equals(faviconSet("android-chrome-512x512.png")));
+  check("/brand/hruna-logo.png (Organization logo) is exactly the primary logo, public/brand/hruna-logo-primary.png", served["/brand/hruna-logo.png"].equals(readFileSync(new URL("../public/brand/hruna-logo-primary.png", import.meta.url))));
 
-  // The previous red dress emblem: SHA-256 of every asset that carried it (as committed in 57d4d1c).
-  // None of them may be served, or referenced by active code, any more.
+  // Earlier logos: SHA-256 of every asset that carried them. None may be served, or referenced by
+  // active code, any more.
   const OLD_EMBLEM = new Set([
+    // The red dress emblem (as committed in 57d4d1c).
     "89ffbe1317040019ea8d1b84992271f5ec3f769ed5b2499ac1c57314c0f77e4a", // app/favicon.ico
     "557d15ca718d2780189d24616b1307dccc531bc406a8f36e0e66eec482af79bf", // app/icon.png
     "36d5284557843e54054fa50810a147fe55d57a3205b65c523e2c376156d2a8b6", // app/apple-icon.png
     "b81bb0cc499d3847bf6e280498d988cd893cd14b0d6b0c157905266ad605d5aa", // public/brand/hruna-logo.png
     "7387fe74d39397e3ed84df7fcda216e7d589d0bca6300cfc18f072c23c7dc8c3", // public/brand/hruna-og.png
+    // The white hanger-and-H on black (the favicon_io set it shipped as, and the share image) — an
+    // earlier rendering, not the current burgundy/cream logo artwork.
+    "7f47fa809862e3ad62ffa1019df82471ffb0eb1ee59ea50df50edef675119942", // favicon.ico
+    "b8006976b01985b3e2acb374e71e5c5ae97ea79f2b394451599773ee8944be00", // android-chrome-512x512.png / icon.png / hruna-logo.png
+    "4152d606be679fc3cf59249557b4e017d34bbd06ff060a70f81804ca94745d36", // android-chrome-192x192.png
+    "67d62f016dc8a001da53ff809a3d9e468d8559bddddeab41e7c6c1048c93b213", // apple-touch-icon.png / apple-icon.png
+    "b32369821a169796fac91885aeffd662a2a903886845bded0e3e2bc40a7ddec8", // favicon-32x32.png
+    "14a76e51809e280b19a1098b1fb1ed172276e936b2f77d5495af48e6b5e94e5e", // favicon-16x16.png
+    "77ce683dedd694ed1a2fbb2b169fa22d17f4aaa47427d66e58cab002cd58f442", // hruna-og.png
+    // The burgundy circle with an ivory H (generated, never shipped; replaced by the final logos).
+    "6b283aa7c737df55138a8b285b934963b1ce07cd59006fea90ddea0342f5919a", // favicon.ico
+    "99eb91867d2138eddf18c055928058f5bf2a557e379d4711b2222cb85e4e454e", // android-chrome-512x512.png / icon.png / hruna-logo.png
+    "283d100f24f38b0f0ea0472329982cb3e3f6095716e0ae1f5ab9424d2a079d33", // android-chrome-192x192.png
+    "2fc0ae4c164c15613878abf3e0f9fc448217b4286d40ad6e9344e611c62686a5", // apple-touch-icon.png / apple-icon.png
+    "851b2818edf216bbf2c1fee4864fd0f31e05a212658bb761a7032ba006457333", // favicon-32x32.png
+    "f50176de565f6facb570b6a12fe4f2a704b4b4d1d7d4d91e703ced233ac429e8", // favicon-16x16.png
+    "f6bd2546b45b3cc9675632f0a5c0959a3a332f11632c411d8e7fdee8eb38e87e", // hruna-og.png
   ]);
   const sha = (buf) => createHash("sha256").update(buf).digest("hex");
   const stillOld = Object.entries({ "/favicon.ico": f.buf, ...served }).filter(([, buf]) => OLD_EMBLEM.has(sha(buf))).map(([p]) => p);
-  check("no served icon, logo or share image is the old red emblem", stillOld.length === 0, stillOld);
+  check("no served icon, logo or share image is an earlier logo (red emblem, white hanger-and-H, burgundy circle)", stillOld.length === 0, stillOld);
+  const setFiles = ["favicon.ico", "favicon-16x16.png", "favicon-32x32.png", "android-chrome-192x192.png", "android-chrome-512x512.png", "apple-touch-icon.png"];
+  const oldInSet = setFiles.filter((n) => OLD_EMBLEM.has(sha(faviconSet(n))));
+  check("no file in public/brand/favicon_io is an earlier logo", oldInSet.length === 0, oldInSet);
   // Every image under /brand/ (or an app icon) that active code points at must exist and be new.
   const sources = [];
   const walk = (dir) => {
@@ -275,8 +298,12 @@ console.log("\n=== Studios ===");
   const unapproved = unapprovedIds[0];
   const ru = await get(`/studio/${unapproved}`);
   const su = seo(ru.text);
-  check("unapproved studio: still opens by direct link (200, page renders)", ru.status === 200 && su.h1 >= 1, { status: ru.status, h1: su.h1 });
-  check("unapproved studio: marked noindex, follow", su.robots === "noindex, follow", su.robots);
+  // A studio is public only while its designer is approved — anyone else (here: anonymous) gets a
+  // real 404, page and API alike, so a link to it never shows its content.
+  check("unapproved studio: 404 to an anonymous visitor (page)", ru.status === 404 && !ru.text.includes("Send a Fashion Request"), { status: ru.status, h1: su.h1 });
+  check("unapproved studio: its 404 is noindex", /noindex/.test(su.robots ?? ""), su.robots);
+  const apiU = await get(`/api/studio/${unapproved}`);
+  check("unapproved studio: 404 to an anonymous visitor (/api/studio)", apiU.status === 404 && /not found/i.test(apiU.text), { status: apiU.status });
 
   for (const bad of ["not-a-uuid", "1%27%20or%201=1", "00000000-0000-0000-0000-000000000000"]) {
     const r = await get(`/studio/${bad}`);

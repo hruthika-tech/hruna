@@ -13,6 +13,7 @@ import { Badge } from "@/components/ui/Badge";
 import { useToast } from "@/hooks/use-toast";
 import { uploadImage, type UploadedImage } from "@/lib/customer/upload-client";
 import { cn } from "@/lib/utils";
+import { BrandLogo } from "@/components/brand/BrandLogo";
 
 const STEPS = ["Account", "Professional Profile", "Experience", "Portfolio", "Identity", "Studio", "Review"];
 
@@ -358,7 +359,9 @@ export default function DesignerOnboardingPage() {
   return (
     <div className="min-h-screen flex flex-col items-center py-16 px-6">
       <div className="w-full max-w-2xl">
-        <p className="font-display text-2xl text-center mb-2">HRUNA</p>
+        <p className="font-display text-2xl mb-2 flex items-center justify-center gap-2.5">
+          <BrandLogo size={36} priority /> HRUNA
+        </p>
         <p className="text-center text-sm text-ink-variant mb-2">Your craft matters — you don't need a fashion degree to join HRUNA.</p>
         <p className="text-center text-xs text-outline mb-10">Show us what you create. Help customers discover your expertise.</p>
         <Stepper steps={STEPS} currentIndex={step} />

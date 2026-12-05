@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import Link from "next/link";
 import { Menu, X } from "lucide-react";
 import { LinkButton } from "@/components/ui/Button";
+import { BrandLogo } from "@/components/brand/BrandLogo";
 
 // Secondary navigation for the landing header below md (Log In / Sign Up stay in the header bar
 // itself). Same behaviour as the app Navbar's mobile menu: full-screen panel, page scroll locked
@@ -52,8 +53,12 @@ export function LandingMobileMenu() {
             aria-label="Menu"
             className="fixed inset-0 z-50 bg-scrapbook-cream flex flex-col md:hidden animate-[fadeIn_0.15s_ease]"
           >
-            <div className="flex items-center justify-between py-4 px-4 min-[360px]:px-6 border-b border-scrapbook-forest/10">
-              <span className="font-display text-xl min-[360px]:text-2xl tracking-[0.15em] min-[390px]:tracking-[0.25em] text-scrapbook-forest">HRUNA</span>
+            {/* Same logo sizing as LandingHeader, so opening the menu doesn't make the logo jump. */}
+            <div className="flex items-center justify-between py-4 px-4 min-[360px]:px-[18px] min-[390px]:px-6 border-b border-scrapbook-forest/10">
+              <span className="font-display text-xl min-[360px]:text-2xl tracking-[0.08em] min-[390px]:tracking-[0.2em] min-[430px]:tracking-[0.25em] text-scrapbook-forest flex items-center gap-1 min-[390px]:gap-2">
+                <BrandLogo size={28} responsive className="w-[22px] h-[22px] min-[360px]:w-6 min-[360px]:h-6 min-[390px]:w-7 min-[390px]:h-7" />
+                HRUNA
+              </span>
               <button type="button" aria-label="Close menu" onClick={() => setOpen(false)} className="w-10 h-10 -mr-2 flex items-center justify-center text-scrapbook-forest">
                 <X size={22} />
               </button>

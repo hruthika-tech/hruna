@@ -13,7 +13,7 @@ import "server-only";
 
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/lib/supabase/types";
-import { isAdminOwnedDesigner } from "@/lib/supabase/authorization";
+import { getAuthContext, isAdminOwnedDesigner } from "@/lib/supabase/authorization";
 import { isUuid } from "@/lib/moderation/reports";
 import {
   mapDesignerProfile,
@@ -126,3 +126,18 @@ export async function getStudioBundle(supabase: SupabaseClient<Database>, design
 }
 
 export type StudioBundle = NonNullable<Awaited<ReturnType<typeof getStudioBundle>>>;
+
+/**
+ * The studio as the CURRENT viewer may see it on the public routes (/studio/[id] and
+ * /api/studio/[id]), or null for "not found". A studio is public only while its designer is
+ * approved — designer_verifications.overall_status = 'approved', read live on every request via
+ * designer_public_profiles (bundle.designer.verified), so a link stops working the moment a
+ * designer is suspended, rejected or otherwise not approved. Until then (not_submitted / pending /
+ * rejected / suspended) only that designer and admins can open it; everyone else gets a 404.
+ */
+export async function getVisibleStudioBundle(supabase: SupabaseClient<Database>, designerId: string) {
+  const bundle = await getStudioBundle(supabase, designerId);
+  if (!bundle || bundle.designer.verified) return bundle;
+  const viewer = await getAuthContext();
+  return viewer && (viewer.isAdmin || viewer.designerId === bundle.designer.id) ? bundle : null;
+}

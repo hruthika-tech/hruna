@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/Button";
 import { useToast } from "@/hooks/use-toast";
 import { uploadImage } from "@/lib/customer/upload-client";
 import { cn } from "@/lib/utils";
+import { BrandLogo } from "@/components/brand/BrandLogo";
 
 const STEPS = ["Profile", "Location", "Style"];
 const CATEGORIES = ["Bridal", "Occasion Wear", "Ready-to-Wear", "Menswear", "Sustainable Fashion"];
@@ -115,7 +116,9 @@ export default function OnboardingPage() {
   return (
     <div className="min-h-screen flex flex-col items-center py-16 px-6">
       <div className="w-full max-w-lg">
-        <p className="font-display text-2xl text-center mb-10">HRUNA</p>
+        <p className="font-display text-2xl mb-10 flex items-center justify-center gap-2.5">
+          <BrandLogo size={36} priority /> HRUNA
+        </p>
         <Stepper steps={STEPS} currentIndex={step} />
 
         <div className="mt-12">

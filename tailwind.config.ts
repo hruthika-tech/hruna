@@ -47,7 +47,11 @@ const config: Config = {
           // (~5:1) as both text-on-white and text-on-cream, while staying visibly the same rosy-
           // brown family. The exact given hex is preserved below as `fixed` for large fills/
           // highlights that don't need to pass text contrast.
-          DEFAULT: "#9C5347",
+          // #9C5347 as RGB channels via a CSS variable, so one wrapper can re-tint every primary
+          // utility inside it (bg-primary, text-primary, border-primary/25, ring-primary/40, …)
+          // without touching the components: AuthShell sets --hruna-primary to the logo burgundy.
+          // Everywhere else the fallback applies, i.e. exactly the old #9C5347.
+          DEFAULT: "rgb(var(--hruna-primary, 156 83 71) / <alpha-value>)",
           container: "#F5E0DB",
           "on-container": "#7A4238",
           fixed: "#D3968C", // the exact given hex — large-fill/highlight use only, not text
@@ -71,6 +75,15 @@ const config: Config = {
         // just a separate name), kept as-is since ~20 landing components + the shared Footer
         // already reference these exact class names (bg-scrapbook-forest, text-scrapbook-cream,
         // etc.). Not removed/merged: doing so would silently break every one of those classes.
+        // HRUNA logo colours (sampled from the supplied logo artwork, brand-source/): the deep
+        // burgundy and warm cream of the H + hanger, plus a blush tint of the dusty rose for soft
+        // surfaces. Used by the brand surfaces (auth, emails, logo placements), not app-wide.
+        brand: {
+          burgundy: "#540020",
+          "burgundy-deep": "#3B0016",
+          cream: "#FCF2E8",
+          blush: "#F6E7E2",
+        },
         scrapbook: {
           forest: "#0A3323",
           moss: "#839958",

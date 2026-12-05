@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { NOINDEX_FOLLOW, pageMetadata, truncateDescription } from "@/lib/seo";
+import { NOINDEX_FOLLOW, absoluteUrl, pageMetadata, truncateDescription } from "@/lib/seo";
 import { ZoomableImage } from "@/components/ui/ImageLightbox";
 import { MapPin, Clock, Mail, ArrowRight, CheckCircle2, Award } from "lucide-react";
 import { Avatar, Badge } from "@/components/ui/Badge";
@@ -12,7 +12,8 @@ import { LinkButton } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { CollectionCard } from "@/components/designer/CollectionCard";
 import { createClient } from "@/lib/supabase/server";
-import { getStudioBundle } from "@/lib/designer/studio-bundle";
+import { getVisibleStudioBundle } from "@/lib/designer/studio-bundle";
+import { ShareProfileButton } from "@/components/designer/ShareProfileButton";
 import { formatCurrency, formatDate } from "@/lib/utils";
 import { DressAvailabilityNote } from "@/components/dresses/DressAvailabilityNote";
 import { TrackView } from "@/components/analytics/TrackView";
@@ -25,12 +26,14 @@ import { TrackView } from "@/components/analytics/TrackView";
 // Always render with the latest saved studio data — never a cached copy.
 export const dynamic = "force-dynamic";
 
-// One bundle load per request, shared by generateMetadata() and the page (React cache()).
-const loadStudio = cache((id: string) => getStudioBundle(createClient(), id));
+// One bundle load per request, shared by generateMetadata() and the page (React cache()). A studio
+// is public only while its designer is approved; otherwise only that designer and admins can open
+// it, and everyone else gets a 404 (getVisibleStudioBundle).
+const loadStudio = cache((id: string) => getVisibleStudioBundle(createClient(), id));
 
-// Search metadata from the same public data the page shows. Approved studios are indexable with
-// their own canonical; unapproved ones stay reachable by direct link but are marked noindex. This
-// only changes <head> tags — who can open the page and what it shows are unchanged.
+// Search and link-preview metadata (server-rendered, so WhatsApp/Facebook/LinkedIn crawlers read it)
+// from the same public data the page shows. Approved studios are indexable with their own canonical;
+// a not-yet-approved studio, seen only by its own designer or an admin, is marked noindex.
 export async function generateMetadata({ params }: { params: { id: string } }): Promise<Metadata> {
   const bundle = await loadStudio(params.id);
   if (!bundle) return { title: "Studio not found", robots: NOINDEX_FOLLOW };
@@ -53,11 +56,19 @@ export default async function PublicStudioPage({ params }: { params: { id: strin
   if (!bundle) notFound();
 
   const { designer, collections: studioCollections, dresses: studioDresses, reviews: studioReviews, completedProjectCount: completedCount, isTrustedProfessional } = bundle;
+  // Only approved studios are public, so only they get a share link (the canonical https URL).
+  const shareUrl = designer.verified ? absoluteUrl(`/studio/${designer.id}`) : null;
 
   return (
     <div className="pb-section-gap">
       {/* Counts this visit for the designer's analytics (the server skips the owner's own views). */}
       <TrackView type="studio" id={designer.id} />
+      {!designer.verified && (
+        // Reaching here unapproved means the viewer is this designer or an admin.
+        <p role="status" className="bg-primary-container/40 text-ink-variant text-sm text-center px-4 py-3">
+          This studio isn&apos;t public yet — only its designer and HRUNA admins can see this page. Sharing becomes available once the studio is approved.
+        </p>
+      )}
       {/* Banner */}
       <div className="relative h-72 md:h-96 w-full">
         {designer.banner && <Image src={designer.banner} alt={designer.studioName} fill priority className="object-cover" />}
@@ -85,10 +96,11 @@ export default async function PublicStudioPage({ params }: { params: { id: strin
               </div>
             </div>
           </div>
-          <div className="flex gap-3">
+          <div className="flex flex-wrap gap-3">
             <LinkButton href={`/requests/new?designerId=${designer.id}`} size="lg">
               Send a Fashion Request
             </LinkButton>
+            {shareUrl && <ShareProfileButton url={shareUrl} studioName={designer.studioName} />}
           </div>
         </div>
       </div>

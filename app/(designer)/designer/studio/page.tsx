@@ -10,6 +10,8 @@ import { CollectionCard } from "@/components/designer/CollectionCard";
 import { createClient } from "@/lib/supabase/server";
 import { getAuthContext } from "@/lib/supabase/authorization";
 import { getStudioBundle } from "@/lib/designer/studio-bundle";
+import { absoluteUrl } from "@/lib/seo";
+import { ShareProfileButton } from "@/components/designer/ShareProfileButton";
 import { formatCurrency, formatDate } from "@/lib/utils";
 import { DressAvailabilityNote } from "@/components/dresses/DressAvailabilityNote";
 
@@ -70,8 +72,12 @@ export default async function MyStudioPage() {
               </div>
             </div>
           </div>
-          <div className="flex gap-3">
+          <div className="flex flex-wrap gap-3">
             <LinkButton href="/designer/studio/manage" size="lg"><Settings size={16} /> Manage Studio</LinkButton>
+            {/* Only an approved studio is public, so only then is there a link to share. */}
+            {designer.verified && (
+              <ShareProfileButton url={absoluteUrl(`/studio/${designer.id}`)} studioName={designer.studioName} preferNative={false} />
+            )}
           </div>
         </div>
       </div>

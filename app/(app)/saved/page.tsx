@@ -3,7 +3,8 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { Heart, Loader2 } from "lucide-react";
+import { Loader2 } from "lucide-react";
+import { DressLineArt } from "@/components/brand/DressLineArt";
 import { Tabs } from "@/components/ui/Tabs";
 import { Card, CardBody } from "@/components/ui/Card";
 import { Avatar, Badge } from "@/components/ui/Badge";
@@ -204,7 +205,7 @@ export default function SavedItemsPage() {
 function EmptyState({ label, ctaHref, ctaLabel }: { label: string; ctaHref: string; ctaLabel: string }) {
   return (
     <div className="text-center py-24">
-      <Heart className="mx-auto text-outline mb-4" size={28} />
+      <DressLineArt height={64} className="mx-auto mb-5 opacity-90" />
       <p className="text-headline-sm mb-2">No saved {label} yet</p>
       <p className="text-ink-variant text-sm mb-8">Tap the heart icon on any {label.slice(0, -1)} to save it here.</p>
       <LinkButton href={ctaHref}>{ctaLabel}</LinkButton>

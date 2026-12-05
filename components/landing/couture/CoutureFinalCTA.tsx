@@ -2,6 +2,7 @@ import Image from "next/image";
 import { PaperCard } from "@/components/landing/PaperCard";
 import { AnimatedCTA } from "@/components/landing/AnimatedCTA";
 import { FadeUp } from "@/components/landing/Motion";
+import { DressLineArt } from "@/components/brand/DressLineArt";
 
 // Homepage final CTA (couture experiment). Same card, copy, buttons, links and FadeUp animation as
 // sections/FinalCTA.tsx, laid on an emerald Kanjivaram silk saree with its gold border running along
@@ -31,6 +32,8 @@ export function CoutureFinalCTA() {
       <div className="container-editorial relative flex justify-center">
         <FadeUp className="w-full max-w-lg">
           <PaperCard rotate={-1} className="px-8 py-12 md:px-14 md:py-16 text-center">
+            {/* The brand's dress line-art as a small sign-off mark above the closing headline. */}
+            <DressLineArt height={72} className="mx-auto mb-5 md:mb-6" />
             <h2 className="font-display text-4xl md:text-5xl text-scrapbook-forest mb-3">Ready to find your piece?</h2>
             <p className="font-display italic text-xl text-scrapbook-forest/70 mb-9">Your style is waiting.</p>
             <div className="flex flex-wrap justify-center gap-4">

@@ -411,7 +411,7 @@ async function main() {
     const mailpit = process.env.HRUNA_TEST_MAILPIT_URL ?? "http://127.0.0.1:54324";
     const list = await (await fetch(`${mailpit}/api/v1/messages?limit=50`)).json();
     const linkFor = async (address) => {
-      const m = list.messages.find((x) => Date.parse(x.Created) >= sentAt - 5000 && x.To.some((t) => t.Address === address) && x.Subject.includes("email change"));
+      const m = list.messages.find((x) => Date.parse(x.Created) >= sentAt - 5000 && x.To.some((t) => t.Address === address) && x.Subject === "Confirm Your New Email Address");
       if (!m) return null;
       const full = await (await fetch(`${mailpit}/api/v1/message/${m.ID}`)).json();
       const href = [...full.HTML.matchAll(/href="([^"]+)"/g)].map((x) => x[1].replace(/&amp;/g, "&")).find((h) => h.includes("/auth/confirm"));
@@ -492,7 +492,7 @@ async function main() {
     await new Promise((r) => setTimeout(r, 1500));
     const list2 = await (await fetch(`${mailpit}/api/v1/messages?limit=50`)).json();
     const linkFor2 = async (address) => {
-      const m = list2.messages.find((x) => Date.parse(x.Created) >= sentAt2 - 1000 && x.To.some((t) => t.Address === address) && x.Subject.includes("email change"));
+      const m = list2.messages.find((x) => Date.parse(x.Created) >= sentAt2 - 1000 && x.To.some((t) => t.Address === address) && x.Subject === "Confirm Your New Email Address");
       const full = m && (await (await fetch(`${mailpit}/api/v1/message/${m.ID}`)).json());
       const href = full && [...full.HTML.matchAll(/href="([^"]+)"/g)].map((x) => x[1].replace(/&amp;/g, "&")).find((h) => h.includes("/auth/confirm"));
       return href ? `${APP_URL}${new URL(href).pathname}${new URL(href).search}` : null;

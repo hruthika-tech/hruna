@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Footer } from "@/components/layout/Footer";
+import { BrandLogo } from "@/components/brand/BrandLogo";
 
 // Shared shell for the 9 canonical Legal & Policies documents — distinct from the simpler
 // components/layout/ContentPage.tsx (still used, unmodified, by Help Center/Contact Support/About)
@@ -30,8 +31,8 @@ export function PolicyPage({
   return (
     <div className="min-h-screen flex flex-col">
       <div className="container-editorial py-16 flex-1">
-        <Link href="/" className="font-display text-2xl inline-block mb-12">
-          HRUNA
+        <Link href="/" className="font-display text-2xl inline-flex items-center gap-2.5 mb-12">
+          <BrandLogo variant="secondary" size={32} priority /> HRUNA
         </Link>
         <div className="max-w-3xl">
           <p className="text-label-md text-outline mb-2">{eyebrow}</p>
